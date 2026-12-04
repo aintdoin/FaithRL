@@ -47,15 +47,15 @@ from pathlib import Path
 this_directory = Path(__file__).parent
 long_description = (this_directory / "README.md").read_text()
 setup(
-    name='verl',
+    name='faithrl',
     version=__version__,
     package_dir={'': '.'},
     packages=find_packages(where='.'),
-    url='https://github.com/volcengine/verl',
+    url='https://github.com/aintdoin/FaithRL',
     license='Apache 2.0',
-    author='Bytedance - Seed - MLSys',
-    author_email='',
-    description='verl: Volcano Engine Reinforcement Learning for LLM',
+    author='Runquan Gui',
+    author_email='rqgui@mail.ustc.edu.cn',
+    description='FaithRL: Learning to Reason Faithfully through Step-Level Faithfulness Maximization',
     install_requires=install_requires,
     extras_require=extras_require,
     package_data={'': ['version/*'],

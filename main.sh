@@ -1,18 +1,20 @@
 set -x
-MODEL_PATH=
-export TASK=musique #
-export MODEL_NAME=qwen_7b  #qwen_7b 
-export STRATEGY=grpo_evar_math_weighted #grpo_evar_math_weighted, knowrl, fspo, grpo
-export SYSTEM_PROMPT_TYPE=idk_aware #idk_aware, idk_not_aware, rlcr, directly, r-tuning
-export USE_REWARD=THS #GRPO, TRUTHRL, THS, RLCR, KNOWRL
-export ALPHA=0.75 #fspo should be -1
-export CUDA_VISIBLE_DEVICES=0,1,2,3
-export MODEL_TEMPLATE=qwen
-train_files="['data/musique/train.parquet']"
-#train_files="['data/musique/train_true.parquet', 'data/musique/train_false.parquet']"
-test_files="['data/2wikimultihop/test_true.parquet', 'data/2wikimultihop/test_false.parquet', 'data/hotpot/test_true.parquet', 'data/hotpot/test_false.parquet', 'data/musique/test_true.parquet', 'data/musique/test_false.parquet']"
-REWARD_MODEL_PATH=./models/HHEM
-export NLTK_DATA=./nltk_data
+# Training entry point. Required paths are supplied through environment variables;
+# see the README "End-to-end pipeline" section for the expected data layout.
+MODEL_PATH="${MODEL_PATH:?Set MODEL_PATH to the base model (e.g. Qwen/Qwen2.5-7B-Instruct)}"
+export TASK="${TASK:-musique}"
+export MODEL_NAME="${MODEL_NAME:-qwen_7b}"
+export STRATEGY="${STRATEGY:-grpo_evar_math_weighted}" #grpo_evar_math_weighted, knowrl, fspo, grpo
+export SYSTEM_PROMPT_TYPE="${SYSTEM_PROMPT_TYPE:-idk_aware}" #idk_aware, idk_not_aware, rlcr, directly, r-tuning
+export USE_REWARD="${USE_REWARD:-THS}" #GRPO, TRUTHRL, THS, RLCR, KNOWRL
+export ALPHA="${ALPHA:-0.75}" #fspo should be -1
+export CUDA_VISIBLE_DEVICES="${CUDA_VISIBLE_DEVICES:-0,1,2,3}"
+export MODEL_TEMPLATE="${MODEL_TEMPLATE:-qwen}"
+TRAIN_FILES="${TRAIN_FILES:-['data/musique/train.parquet']}"
+# Alternative: "['data/musique/train_true.parquet', 'data/musique/train_false.parquet']"
+VAL_FILES="${VAL_FILES:-['data/2wikimultihop/test_true.parquet', 'data/2wikimultihop/test_false.parquet', 'data/hotpot/test_true.parquet', 'data/hotpot/test_false.parquet', 'data/musique/test_true.parquet', 'data/musique/test_false.parquet']}"
+REWARD_MODEL_PATH="${REWARD_MODEL_PATH:-./models/HHEM}"
+export NLTK_DATA="${NLTK_DATA:-$HOME/nltk_data}"
 export VLLM_ATTENTION_BACKEND=XFORMERS
 export HYDRA_FULL_ERROR=1
 export PYTHONUNBUFFERED=1
@@ -20,9 +22,9 @@ export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 export WANDB_MODE=offline
 export RAY_memory_usage_threshold=0.98
 export USE_LLM_JUDGE=true
-export LLM_JUDGE_API_BASE=http://localhost:8000
-export LLM_JUDGE_MODEL_NAME=
-export LLM_JUDGE_API_KEY=  # Empty or your API key
+export LLM_JUDGE_API_BASE="${LLM_JUDGE_API_BASE:-http://localhost:8000}"
+export LLM_JUDGE_MODEL_NAME="${LLM_JUDGE_MODEL_NAME:-Qwen/Qwen2.5-72B-Instruct}"
+export LLM_JUDGE_API_KEY="${LLM_JUDGE_API_KEY:-EMPTY}"  # Empty or your API key
 export LLM_JUDGE_MAX_WORKERS=8  # Number of concurrent judge requests
 export LLM_JUDGE_TIMEOUT=60  # Timeout per request (seconds)
 export GRPO_VARIANCE_THRESHOLD=0
@@ -41,8 +43,8 @@ nohup python3 -m verl.trainer.main_ppo \
     $EXTRA_ARGS \
     actor_rollout_ref.actor.grad_clip=0.5 \
     algorithm.adv_estimator=grpo \
-    data.train_files="$train_files" \
-    data.val_files="$test_files" \
+    data.train_files="$TRAIN_FILES" \
+    data.val_files="$VAL_FILES" \
     data.train_batch_size=128 \
     data.val_batch_size=512 \
     data.max_prompt_length=8192 \
@@ -86,18 +88,13 @@ nohup python3 -m verl.trainer.main_ppo \
     trainer.n_gpus_per_node=4 \
     trainer.nnodes=1 \
     trainer.default_local_dir="checkpoints/${MODEL_NAME}/\${trainer.experiment_name}" \
-    trainer.resume_mode='checkpoints/qwen_7b/grpo_evar_math_weighted_qwen_7b_0.75/global_step_230' \
+    trainer.resume_mode="${RESUME_MODE:-disable}" \
     trainer.default_hdfs_dir=null \
     trainer.test_freq=10 \
     trainer.total_epochs=1 $@ > ${STRATEGY}_${USE_REWARD}_${MODEL_NAME}_${ALPHA}.log 2>&1 &
-    #trainer.resume_mode='checkpoints/qwen_7b/grpo_evar_math_weighted_qwen_7b_0.75/global_step_230' \
 # MiniCheck API Configuration (replaces HHEM)
 #export MINICHECK_API_BASE=http://localhost:8001
 #export MINICHECK_MAX_WORKERS=8  # Number of concurrent API requests
 #export MINICHECK_TIMEOUT=30  # Timeout per request (seconds)
 # Filter out unanswerable samples during training when set to true
 #export disable_unanswerable=false
-# Legacy (DISABLED - no longer used)
-#export USE_LLM_ANSWER_EXTRACTION=false  # Disabled - we don't do LLM extraction anymore
-#export ENABLE_BATCH_ANSWER_PROCESSING=false  # Disabled - not needed for judge-only mode
-#export IDK_PENALTY_ANSWERABLE=-0.3

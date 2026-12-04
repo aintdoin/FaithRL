@@ -1,4 +1,4 @@
-""" Preprocess dataset for knights and knaves logic task """
+""" Preprocess MuSiQue samples into the FaithRL train/test parquet format. """
 import os
 from datasets import Dataset, load_dataset
 from tqdm import tqdm

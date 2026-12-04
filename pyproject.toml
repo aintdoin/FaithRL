@@ -12,19 +12,19 @@ build-backend = "setuptools.build_meta"
 # project (PEP 621 metadata)
 # -------------------------------
 [project]
-name = "verl"
+name = "faithrl"
 # We'll mark the version as "dynamic" because it's read from the file "verl/version/version" 
 # (PEP 621 calls this "dynamic version"). 
 # The actual version is specified in the [tool.setuptools.dynamic] section below.
 dynamic = ["version"]
 
-description = "verl: Volcano Engine Reinforcement Learning for LLM"
+description = "FaithRL: Learning to Reason Faithfully through Step-Level Faithfulness Maximization"
 license = {file = "LICENSE"}  # or "Apache-2.0", if you prefer an SPDX identifier
 readme = {file = "README.md", content-type = "text/markdown"}
-requires-python = ">=3.8"
+requires-python = ">=3.10"
 
 authors = [
-  { name = "Bytedance - Seed - MLSys", email = "" },
+  { name = "Runquan Gui", email = "rqgui@mail.ustc.edu.cn" },
 ]
 
 # Dependencies corresponding to install_requires in setup.py
@@ -57,7 +57,7 @@ gpu = ["liger-kernel", "flash-attn"]
 
 # URLs
 [project.urls]
-Homepage = "https://github.com/volcengine/verl"
+Homepage = "https://github.com/aintdoin/FaithRL"
 
 # -------------------------------
 # tool.setuptools - Additional config

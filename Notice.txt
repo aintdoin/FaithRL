@@ -1,1 +1,3 @@
-Copyright 2023-2024 Bytedance Ltd. and/or its affiliates 
+Copyright 2026 FaithRL Authors (FaithRL code and documentation).
+The bundled verl/ training stack is Copyright 2023-2024 Bytedance Ltd. and/or its affiliates,
+licensed under the Apache License 2.0.

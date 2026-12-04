@@ -1,4 +1,4 @@
-""" Preprocess dataset for knights and knaves logic task """
+""" Preprocess GSM8K samples for FaithRL out-of-distribution evaluation. """
 import os
 from datasets import Dataset, load_dataset
 from tqdm import tqdm
